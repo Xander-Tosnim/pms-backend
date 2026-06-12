@@ -43,6 +43,9 @@ JWT_SECRET="your-secret-here"
 ```bash
 npx prisma migrate dev
 npx prisma generate
+
+# seed
+npx prisma db seed
 ```
 
 ### Run the App
@@ -123,7 +126,7 @@ Authorization: Bearer <token>
 ```
 
 ### Available Member Roles
-`MANAGER` `TENANT` `CARETAKER` `GUARD` `JANITOR`
+`OWNER` `MANAGER` `TENANT` `CARETAKER` `GUARD` `JANITOR`
 
 ### Available Property Types
 `RESIDENTIAL` `COMMERCIAL` `INDUSTRIAL` `SPECIAL_PURPOSE`

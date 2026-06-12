@@ -51,6 +51,7 @@ model users {
 }
 
 enum MemberRole {
+  OWNER
   MANAGER
   TENANT
   CARETAKER
