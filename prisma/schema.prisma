@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model properties {
+  id               String             @id @default(uuid())
+  userId           String
+  name             String
+  location         String
+  size             String
+  type             PropertyType
+  description      String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime?          @updatedAt
+  users            users              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property_members property_members[]
+}
+
+model property_members {
+  userId     String
+  propertyId String
+  role       MemberRole
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime?  @updatedAt
+  
+  property   properties @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user       users      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, propertyId])
+}
+
+model users {
+  id               String             @id @default(uuid())
+  name             String
+  email            String             @unique
+  password         String
+  phone            String
+  role             Role               @default(USER)
+  refreshToken     String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime?          @updatedAt
+
+  properties       properties[]
+  memberOfProperty property_members[]
+}
+
+enum MemberRole {
+  MANAGER
+  TENANT
+  CARETAKER
+  GUARD
+  JANITOR
+}
+
+enum PropertyType {
+  RESIDENTIAL
+  COMMERCIAL
+  INDUSTRIAL
+  SPECIAL_PURPOSE
+}
+
+enum Role {
+  USER
+  ADMIN
+}
