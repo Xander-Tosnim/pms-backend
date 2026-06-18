@@ -77,6 +77,8 @@ App runs on `http://localhost:3000`
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
 | POST | `/property` | Create a new property | Yes |
+| GET  | `/property` | Get all properties    | Yes |
+| GET  | `/property/:properyId` | Get details on property | Yes |
 
 ### Member
 
@@ -84,6 +86,8 @@ App runs on `http://localhost:3000`
 |--------|----------|-------------|------|
 | POST | `/member/:propertyId` | Add a member to a property | Yes |
 | GET | `/member/:propertyId` | Get all members of a property | Yes |
+| POST | `/member` | Get user info to create a member | Yes |
+| GET | `/member` | Get all members of owned properties | Yes |
 
 > **Auth: Yes** means a Bearer token is required in the Authorization header.
 
@@ -121,7 +125,17 @@ POST /member/:propertyId
 Authorization: Bearer <token>
 {
   "userId": "<user-id>",
+  "rentAmount": 1200,
   "role": "TENANT"
+}
+```
+
+### Get User Info To Add Member
+```json
+POST /member/:propertyId
+Authorization: Bearer <token>
+{
+  "email": "john@example.com"
 }
 ```
 

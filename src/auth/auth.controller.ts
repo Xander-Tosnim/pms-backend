@@ -21,6 +21,6 @@ export class AuthController {
     @UseGuards(JwtGuard)
     @Get('me')
     getMe(@Req() req: any) {
-        return req.user;
+        return this.authService.getMe(req.user.id);
     }
 }

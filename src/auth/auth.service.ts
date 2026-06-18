@@ -9,10 +9,10 @@ import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class AuthService {
-    constructor (
+    constructor(
         private prisma: PrismaService,
         private jwt: JwtService,
-    ) {}
+    ) { }
 
     private async userToken(userId: string, email: string) {
         const payload = { sub: userId, email };
@@ -22,7 +22,7 @@ export class AuthService {
 
     async register(dto: RegisterDto) {
         const existingUser = await this.prisma.users.findUnique({ where: { email: dto.email } });
-        if(existingUser) throw new ConflictException('Email is already in use');
+        if (existingUser) throw new ConflictException('Email is already in use');
         // Password Hashing
         const hashedPassword = await bcrypt.hash(dto.password, 10);
         // User create
@@ -38,13 +38,27 @@ export class AuthService {
         return this.userToken(newUser.id, newUser.email);
     }
 
+    async getMe(userId: string) {
+        const user = await this.prisma.users.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+                role: true,
+            }
+        });
+        return user;
+    }
+
     async login(dto: LoginDto) {
         // Email check
         const user = await this.prisma.users.findUnique({ where: { email: dto.email } });
         if (!user) throw new UnauthorizedException('Invalid Credentials');
         // Password check
         const passwordMatch = await bcrypt.compare(dto.password, user.password);
-        if(!passwordMatch) throw new UnauthorizedException('Invalid Credentials');
+        if (!passwordMatch) throw new UnauthorizedException('Invalid Credentials');
         // Token return
         return this.userToken(user.id, user.email);
     }

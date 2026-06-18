@@ -26,6 +26,8 @@ model property_members {
   userId     String
   propertyId String
   role       MemberRole
+  rentAmount Decimal? @db.Decimal(10, 2)
+
   createdAt  DateTime   @default(now())
   updatedAt  DateTime?  @updatedAt
   

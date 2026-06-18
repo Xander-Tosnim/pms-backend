@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { MemberRole } from 'src/generated/prisma/enums';
@@ -28,5 +28,33 @@ export class PropertyService {
         });
 
         return newProperty;
+    }
+
+    async getAllProperty(userId: string) {
+        const propertiesByUser = await this.prisma.properties.findMany({ where: { userId: userId } })
+        return propertiesByUser;
+    }
+
+    async getPropertyById(id: string) {
+        const propertyById = await this.prisma.properties.findUnique({
+            where: { id },
+            include: {
+                property_members: {
+                    include: {
+                        user: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true
+                            }
+                        }
+                    }
+                }
+            }
+        })
+
+        if (!propertyById) throw new NotFoundException('Property not found');
+        return propertyById;
     }
 }

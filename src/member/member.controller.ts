@@ -2,11 +2,12 @@ import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/comm
 import { JwtGuard } from 'src/auth/jwt.guard';
 import { MemberService } from './member.service';
 import { AddMemberDto } from './dto/addMember.dto';
+import { GetMemberByEmailDto } from './dto/getMemberByEmail.dto';
 
 @UseGuards(JwtGuard)
 @Controller('member')
 export class MemberController {
-    constructor(private memberService: MemberService) {}
+    constructor(private memberService: MemberService) { }
 
     @Post(':propertyId')
     addMember(
@@ -18,7 +19,17 @@ export class MemberController {
     }
 
     @Get(':propertyId')
-    getAllMembers(@Param('propertyId') propertyId: string) {
-        return this.memberService.getAllMembers(propertyId);
+    getAllMembersOfProperty(@Param('propertyId') propertyId: string) {
+        return this.memberService.getAllMembersOfProperty(propertyId);
+    }
+
+    @Post()
+    getMemberByEmail(@Body() dto: GetMemberByEmailDto) {
+        return this.memberService.getMemberByEmail(dto)
+    }
+
+    @Get()
+    getAllMembersByOwner(@Req() req: any) {
+        return this.memberService.getAllMembersByOwner(req.user.id);
     }
 }
