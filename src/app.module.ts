@@ -7,9 +7,10 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { PropertyModule } from './property/property.module';
 import { MemberModule } from './member/member.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
-  imports: [ConfigModule.forRoot(), PrismaModule, AuthModule, PropertyModule, MemberModule],
+  imports: [ConfigModule.forRoot(), PrismaModule, AuthModule, PropertyModule, MemberModule, MailModule],
   controllers: [AppController],
   providers: [AppService],
 })

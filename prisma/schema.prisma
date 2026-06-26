@@ -19,7 +19,9 @@ model properties {
   createdAt        DateTime           @default(now())
   updatedAt        DateTime?          @updatedAt
   users            users              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   property_members property_members[]
+  invitations      invitations[]
 }
 
 model property_members {
@@ -50,7 +52,34 @@ model users {
 
   properties       properties[]
   memberOfProperty property_members[]
+  verification     verificationToken[]
 }
+
+model invitations {
+  id         String       @id @default(uuid())
+  email      String
+  propertyId String
+  role       MemberRole
+  rentAmount Decimal?     @db.Decimal(10, 2)
+  status     InviteStatus @default(PENDING)
+  createdAt  DateTime     @default(now())
+
+  property   properties   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+model verificationToken {
+  id         String   @id @default(uuid())
+  token      String   @unique
+  userId     String
+  isVerified Boolean  @default(false)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+
+  user users @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("verification_tokens")
+}
+
 
 enum MemberRole {
   OWNER
@@ -71,4 +100,9 @@ enum PropertyType {
 enum Role {
   USER
   ADMIN
+}
+
+enum InviteStatus {
+  PENDING
+  ACTIVE
 }

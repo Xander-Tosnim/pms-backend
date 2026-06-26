@@ -50,8 +50,18 @@ export class PropertyService {
                             }
                         }
                     }
+                },
+                invitations: {
+                    where: { status: 'PENDING'},
+                    select: {
+                        email: true,
+                        role: true,
+                        rentAmount: true,
+                        status: true
+                    }
                 }
             }
+            
         })
 
         if (!propertyById) throw new NotFoundException('Property not found');

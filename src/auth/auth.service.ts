@@ -6,19 +6,67 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import * as bcrypt from 'bcrypt'
 import { v4 as uuidv4 } from 'uuid';
+import * as crypto from 'crypto';
+import { MailService } from 'src/mail/mail.service';
 
 @Injectable()
 export class AuthService {
     constructor(
         private prisma: PrismaService,
+        private mailService: MailService,
         private jwt: JwtService,
-    ) { }
+    ) {}
 
+    // Helper Functions........
+    
     private async userToken(userId: string, email: string) {
         const payload = { sub: userId, email };
         const token = await this.jwt.signAsync(payload);
         return { access_token: token };
     }
+
+    private async handleVerificationToken(userId: string, email: string) {
+        const token = crypto.randomBytes(32).toString('hex');
+        await this.prisma.verificationToken.create({
+            data: {
+                token,
+                userId,
+                expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+            }
+        })
+        await this.mailService.sendVerificationEmail(email, token)
+        return { message: 'A verification email sent. Please check your mail inbox' }
+    }
+
+    private async handleInvitedProperties(userId: string, email: string) {
+        const invitations = await this.prisma.invitations.findMany({
+            where: { email, status: 'PENDING' }
+        });
+
+        if (!invitations.length) return;
+
+        const memberCreates = invitations.map(invite =>
+            this.prisma.property_members.create({
+                data: {
+                    userId,
+                    propertyId: invite.propertyId,
+                    role: invite.role,
+                    rentAmount: invite.rentAmount
+                }
+            })
+        );
+
+        const invitationUpdates = invitations.map(invite =>
+            this.prisma.invitations.update({
+                where: { id: invite.id },
+                data: { status: 'ACTIVE' }
+            })
+        );
+
+        await this.prisma.$transaction([...memberCreates, ...invitationUpdates]);
+    }
+
+    // ........Helper Functions
 
     async register(dto: RegisterDto) {
         const existingUser = await this.prisma.users.findUnique({ where: { email: dto.email } });
@@ -34,8 +82,10 @@ export class AuthService {
                 email: dto.email,
                 password: hashedPassword
             } as Prisma.usersCreateInput
-        })
-        return this.userToken(newUser.id, newUser.email);
+        });
+
+        await this.handleInvitedProperties(newUser.id, newUser.email);
+        return this.handleVerificationToken(newUser.id, newUser.email);
     }
 
     async getMe(userId: string) {
@@ -60,6 +110,19 @@ export class AuthService {
         const passwordMatch = await bcrypt.compare(dto.password, user.password);
         if (!passwordMatch) throw new UnauthorizedException('Invalid Credentials');
         // Token return
-        return this.userToken(user.id, user.email);
+        return this.handleVerificationToken(user.id, user.email);
     }
+
+    async verify(token: string) {
+        const userVerification = await this.prisma.verificationToken.findUnique({ where: { token } });
+        if (!userVerification) throw new UnauthorizedException('Wrong Token!')
+        if (userVerification.isVerified) throw new UnauthorizedException('Token already used')
+        if (userVerification.expiresAt.getTime() < Date.now()) throw new UnauthorizedException('Token expired')
+        await this.prisma.verificationToken.update({ where: { token }, data: { isVerified: true } });
+        const user = await this.prisma.users.findUnique({ where: { id: userVerification.userId } });
+        return this.userToken(user!.id, user!.email)
+    }
+
+
+    
 }
