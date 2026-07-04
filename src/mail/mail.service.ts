@@ -7,13 +7,14 @@ export class MailService {
     private transporter = nodemailer.createTransport({
         host: process.env.MAIL_HOST,
         port: Number(process.env.MAIL_PORT),
+        secure: false,
         auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }
     });
 
     async sendVerificationEmail(email: string, token: string) {
         const verifyUrl = `http://localhost:3001/verify?token=${token}`;
         await this.transporter.sendMail({
-            from: process.env.MAIL_FROM,
+            from: `"PMS" <${process.env.MAIL_FROM}>`,
             to: email,
             subject: 'Verify your PMS login',
             html: `
@@ -35,9 +36,9 @@ export class MailService {
     }
 
     async sendInvitationEmail(email: string) {
-        const inviteUrl = `http://localhost:3001/register?email=${email}`;
+        const inviteUrl = `http://localhost:3001/register?email=${encodeURIComponent(email)}`;
         await this.transporter.sendMail({
-            from: process.env.MAIL_FROM,
+            from: `"PMS" <${process.env.MAIL_FROM}>`,
             to: email,
             subject: 'You’re invited to PMS',
             html: `
@@ -56,5 +57,16 @@ export class MailService {
                 </div>
             `
         });
+    }
+
+    async testConnection() {
+        try {
+            await this.transporter.verify();
+            console.log('SMTP connection successful!');
+            return 'SMTP OK';
+        } catch (error) {
+            console.error('SMTP connection failed:', error);
+            return error;
+        }
     }
 }

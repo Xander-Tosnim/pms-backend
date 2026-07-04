@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AddMemberDto } from './dto/addMember.dto';
 import { GetMemberByEmailDto } from './dto/getMemberByEmail.dto';
@@ -18,27 +18,24 @@ export class MemberService {
         const property = await this.prisma.properties.findUnique({ where: { id: propertyId } });
         if (!property) throw new NotFoundException('Propery Not Found');
         if (property.userId !== ownerId) throw new ForbiddenException('You do not own this property');
-        if (dto.userId) {
-            // User confirmation
-            const isUser = await this.prisma.users.findUnique({ where: { id: dto.userId } });
-            if (!isUser) throw new NotFoundException('User Not Found!')
-            const newMember = await this.prisma.property_members.create({
-                data: {
-                    userId: dto.userId,
-                    propertyId: propertyId,
-                    rentAmount: dto.rentAmount ?? null,
-                    role: dto.role
-                }
-            });
-            return newMember;
-        } else {
-            if (!dto.email) throw new BadRequestException('Email is required to invite a member');
+        if (dto.email) {
+            const isUser = await this.prisma.users.findUnique({ where: { email: dto.email } });
+            if (isUser) {
+                const newMember = await this.prisma.property_members.create({
+                    data: {
+                        propertyId: propertyId,
+                        userId: isUser.id,
+                        role: dto.role
+                    }
+                });
+                return newMember;
+            }
             const invitedMember = await this.prisma.invitations.create({
                 data: {
                     email: dto.email,
                     propertyId: propertyId,
                     role: dto.role,
-                    rentAmount: dto.rentAmount ?? null
+                    unitId: dto.unitId
                 }
             });
             await this.mailService.sendInvitationEmail(dto.email);

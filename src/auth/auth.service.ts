@@ -45,25 +45,44 @@ export class AuthService {
 
         if (!invitations.length) return;
 
-        const memberCreates = invitations.map(invite =>
-            this.prisma.property_members.create({
-                data: {
-                    userId,
-                    propertyId: invite.propertyId,
-                    role: invite.role,
-                    rentAmount: invite.rentAmount
-                }
-            })
-        );
+        const transactionOps: any[] = [];
 
-        const invitationUpdates = invitations.map(invite =>
-            this.prisma.invitations.update({
-                where: { id: invite.id },
-                data: { status: 'ACTIVE' }
-            })
-        );
+        for (const invite of invitations) {
+            transactionOps.push(
+                this.prisma.property_members.upsert({
+                    where: {
+                        userId_propertyId: {
+                            userId,
+                            propertyId: invite.propertyId
+                        }
+                    },
+                    create: {
+                        userId,
+                        propertyId: invite.propertyId,
+                        role: invite.role,
+                    },
+                    update: {}
+                })
+            );
 
-        await this.prisma.$transaction([...memberCreates, ...invitationUpdates]);
+            transactionOps.push(
+                this.prisma.invitations.update({
+                    where: { id: invite.id },
+                    data: { status: 'ACTIVE' }
+                })
+            );
+
+            if (invite.unitId) {
+                transactionOps.push(
+                    this.prisma.units.update({
+                        where: { id: invite.unitId },
+                        data: { occupiedBy: userId }
+                    })
+                );
+            }
+        }
+
+        await this.prisma.$transaction(transactionOps);
     }
 
     // ........Helper Functions
@@ -85,7 +104,7 @@ export class AuthService {
         });
 
         await this.handleInvitedProperties(newUser.id, newUser.email);
-        return this.handleVerificationToken(newUser.id, newUser.email);
+        return { message: 'Account has been created' }
     }
 
     async getMe(userId: string) {
@@ -122,7 +141,4 @@ export class AuthService {
         const user = await this.prisma.users.findUnique({ where: { id: userVerification.userId } });
         return this.userToken(user!.id, user!.email)
     }
-
-
-    
 }

@@ -2,30 +2,26 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreatePropertyDto } from './dto/create-property.dto';
 import { MemberRole } from 'src/generated/prisma/enums';
+import { UnitsService } from 'src/units/units.service';
 
 @Injectable()
 export class PropertyService {
-    constructor(private prisma: PrismaService) { }
+    constructor(
+        private prisma: PrismaService,
+        private unitsService: UnitsService
+    ) {}
 
     async createProperty(dto: CreatePropertyDto, userId: string) {
+        const { units, ...propertyData } = dto;
         const newProperty = await this.prisma.properties.create({
-            data: {
-                userId: userId,
-                name: dto.name,
-                location: dto.location,
-                size: dto.size,
-                type: dto.type,
-                description: dto.description
-            }
+            data: { userId, ...propertyData }
         });
 
         await this.prisma.property_members.create({
-            data: {
-                userId,
-                propertyId: newProperty.id,
-                role: MemberRole.OWNER
-            }
+            data: { userId, propertyId: newProperty.id, role: MemberRole.OWNER }
         });
+
+        if(units && units.length > 0) await this.unitsService.createUnits(newProperty.id, units);
 
         return newProperty;
     }
@@ -56,8 +52,26 @@ export class PropertyService {
                     select: {
                         email: true,
                         role: true,
+                        status: true,
+                        unitId:true
+                    }
+                },
+                units: {
+                    select: {
+                        id: true,
+                        name: true,
+                        floor: true,
+                        state: true,
                         rentAmount: true,
-                        status: true
+                        occupiedBy: true,
+                        tenant: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                                phone: true
+                            }
+                        }
                     }
                 }
             }

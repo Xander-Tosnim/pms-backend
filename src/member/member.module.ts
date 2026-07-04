@@ -7,6 +7,7 @@ import { MailModule } from 'src/mail/mail.module';
 @Module({
   controllers: [MemberController],
   providers: [MemberService],
-  imports: [MailModule]
+  imports: [MailModule],
+  exports: [MemberService]
 })
 export class MemberModule {}

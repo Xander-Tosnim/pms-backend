@@ -3,16 +3,12 @@ import { MemberRole } from 'src/generated/prisma/enums'
 
 export class AddMemberDto {
     @IsOptional()
-    @IsString()
-    userId?: string
+    @IsEmail()
+    email!: string
     
     @IsOptional()
-    @IsEmail()
-    email?: string
-
-    @IsOptional()
-    @IsNumber()
-    rentAmount?: number
+    @IsString()
+    unitId?: string
 
     @IsNotEmpty()
     @IsEnum(MemberRole)

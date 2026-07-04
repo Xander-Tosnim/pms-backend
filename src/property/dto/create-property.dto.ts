@@ -1,5 +1,7 @@
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator'
+import { Type } from 'class-transformer';
+import { IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, ValidateNested } from 'class-validator'
 import { PropertyType } from 'src/generated/prisma/enums';
+import { CreateUnitDto } from 'src/units/dto/create-unit.dto';
 
 export class CreatePropertyDto {
     @IsString()
@@ -20,5 +22,11 @@ export class CreatePropertyDto {
 
     @IsString()
     @IsOptional()
-    description!: string;
+    description?: string;
+
+    @IsArray()
+    @IsOptional()
+    @ValidateNested({ each: true })
+    @Type(() => CreateUnitDto)
+    units?: CreateUnitDto[];
 }

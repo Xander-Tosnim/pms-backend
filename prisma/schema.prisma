@@ -22,19 +22,37 @@ model properties {
 
   property_members property_members[]
   invitations      invitations[]
+  units            units[]
+}
+
+model units {
+  id          String      @id @default(uuid())
+  propertyId  String
+  name        String
+  floor       Int?
+  state       UnitState   @default(VACANT)
+  rentAmount  Decimal?    @db.Decimal(10, 2)
+  occupiedBy  String?
+
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime?  @updatedAt
+
+  property    properties    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenant      users?        @relation(fields: [occupiedBy], references: [id], onDelete: SetNull)
+
+  invitation invitations[]       
 }
 
 model property_members {
   userId     String
   propertyId String
   role       MemberRole
-  rentAmount Decimal? @db.Decimal(10, 2)
 
   createdAt  DateTime   @default(now())
   updatedAt  DateTime?  @updatedAt
   
-  property   properties @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   user       users      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   properties @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 
   @@id([userId, propertyId])
 }
@@ -53,17 +71,19 @@ model users {
   properties       properties[]
   memberOfProperty property_members[]
   verification     verificationToken[]
+  occupiedUnits    units[]
 }
 
 model invitations {
   id         String       @id @default(uuid())
   email      String
   propertyId String
+  unitId     String?
   role       MemberRole
-  rentAmount Decimal?     @db.Decimal(10, 2)
   status     InviteStatus @default(PENDING)
   createdAt  DateTime     @default(now())
 
+  unit       units?       @relation(fields: [unitId], references: [id], onDelete: SetNull)
   property   properties   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }
 
@@ -105,4 +125,10 @@ enum Role {
 enum InviteStatus {
   PENDING
   ACTIVE
+}
+
+enum UnitState {
+  OCCUPIED
+  VACANT
+  UNDER_MAINTENANCE
 }
