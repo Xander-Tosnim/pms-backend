@@ -7,31 +7,34 @@ import { MailService } from 'src/mail/mail.service';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private authService: AuthService, private mailService: MailService) { }
+  constructor(
+    private authService: AuthService,
+    private mailService: MailService,
+  ) {}
 
-    @Post('register')
-    register(@Body() dto: RegisterDto) {
-        return this.authService.register(dto);
-    }
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
+  }
 
-    @Post('login')
-    login(@Body() dto: LoginDto) {
-        return this.authService.login(dto);
-    }
+  @Post('login')
+  login(@Body() dto: LoginDto) {
+    return this.authService.login(dto);
+  }
 
-    @Get('verify')
-    verify(@Query('token') token: string) {
-        return this.authService.verify(token);
-    }
+  @Get('verify')
+  verify(@Query('token') token: string) {
+    return this.authService.verify(token);
+  }
 
-    @UseGuards(JwtGuard)
-    @Get('me')
-    getMe(@Req() req: any) {
-        return this.authService.getMe(req.user.id);
-    }
+  @UseGuards(JwtGuard)
+  @Get('me')
+  getMe(@Req() req: any) {
+    return this.authService.getMe(req.user.id);
+  }
 
-    @Get('test-mail')
-    testMail() {
-        return this.mailService.testConnection();
-    }
+  @Get('test-mail')
+  testMail() {
+    return this.mailService.testConnection();
+  }
 }

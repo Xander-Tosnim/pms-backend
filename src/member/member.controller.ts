@@ -13,7 +13,7 @@ export class MemberController {
     addMember(
         @Param('propertyId') propertyId: string,
         @Body() dto: AddMemberDto,
-        @Req() req: any
+        @Req() req: { user: { id: string } }
     ) {
         return this.memberService.addMember(dto, req.user.id, propertyId);
     }
@@ -29,7 +29,7 @@ export class MemberController {
     }
 
     @Get()
-    getAllMembersByOwner(@Req() req: any) {
+    getAllMembersByOwner(@Req() req: { user: { id: string } } ) {
         return this.memberService.getAllMembersByOwner(req.user.id);
     }
 }

@@ -83,7 +83,7 @@ model invitations {
   status     InviteStatus @default(PENDING)
   createdAt  DateTime     @default(now())
 
-  unit       units?       @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  unit       units?       @relation(fields: [unitId],     references: [id], onDelete: SetNull)
   property   properties   @relation(fields: [propertyId], references: [id], onDelete: Cascade)
 }
 
