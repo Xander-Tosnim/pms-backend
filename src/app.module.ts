@@ -10,7 +10,7 @@ import { MailModule } from './mail/mail.module';
 import { UnitsModule } from './units/units.module';
 
 @Module({
-  imports: [ConfigModule.forRoot(), PrismaModule, AuthModule, PropertyModule, MemberModule, MailModule, UnitsModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, PropertyModule, MemberModule, MailModule, UnitsModule],
   controllers: [AppController],
   providers: [AppService],
 })
